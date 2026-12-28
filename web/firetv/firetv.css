@@ -1,0 +1,3 @@
+/* Amazon Fire TV: the 1920×1080 TV layout, scaled to the screen by firetv.js. */
+html.firetv { width: 100vw; height: 100vh; background: #000; overflow: hidden; }
+html.firetv body { transform-origin: 0 0; }

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinestash for Fire TV: download</title>
+  <meta name="description" content="Cinestash for Amazon Fire TV: your films and shows from your own cloud storage and home server, on the big screen.">
+  <link rel="icon" href="icon.png">
+  <style>
+    :root { --bg: #0c0b10; --card: #17151d; --line: #2a2733; --text: #f4f2f7; --dim: #a7a2b3; --accent: #ff6a3d; --accent2: #ffb03d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #2a1630 0%, transparent 60%), var(--bg); color: var(--text);
+           font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    header { display: flex; align-items: center; gap: 12px; padding: 22px 0; }
+    header img { width: 36px; height: 36px; border-radius: 9px; }
+    header b { font-size: 19px; letter-spacing: .2px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 48px 0 56px; }
+    h1 { font-size: 52px; line-height: 1.05; margin: 0 0 16px; letter-spacing: -1px; }
+    h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--dim); font-size: 19px; margin: 0 0 28px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 14px; font-weight: 700; font-size: 17px;
+           text-decoration: none; color: #fff; background: linear-gradient(135deg, var(--accent), #ff4f6d); box-shadow: 0 10px 30px -10px rgba(255,106,61,.7); }
+    .btn:hover { filter: brightness(1.08); }
+    .btn svg { width: 20px; height: 20px; }
+    .meta { color: var(--dim); font-size: 14px; margin-top: 12px; }
+    .banner { width: 100%; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 30px 60px -30px #000; }
+    .code { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--dim); }
+    .code code { color: var(--text); background: var(--card); border: 1px solid var(--line); padding: 6px 10px; border-radius: 8px; font-size: 14px; word-break: break-all; }
+    h2 { font-size: 28px; margin: 0 0 18px; letter-spacing: -.4px; }
+    section { padding: 36px 0; border-top: 1px solid var(--line); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--dim); font-size: 15px; }
+    ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 58px; position: relative; }
+    ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; border-radius: 50%;
+           background: rgba(255,106,61,.16); color: var(--accent); font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+    ol.steps b { color: var(--text); }
+    ol.steps span { color: var(--dim); }
+    .note { background: rgba(255,176,61,.08); border: 1px solid rgba(255,176,61,.3); border-radius: 14px; padding: 14px 16px; color: #f1dcb8; font-size: 15px; margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td:first-child { color: var(--dim); width: 38%; padding-right: 16px; }
+    footer { color: var(--dim); font-size: 14px; padding: 30px 0 50px; border-top: 1px solid var(--line); }
+    @media (max-width: 800px) { .hero { grid-template-columns: 1fr; padding-top: 20px; } h1 { font-size: 40px; } .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><img src="icon.png" alt=""><b>Cinestash</b></header>
+
+    <div class="hero">
+      <div>
+        <h1>Your films and shows, <span>on Fire TV.</span></h1>
+        <p class="lead">Cinestash plays the videos in your own cloud storage and home server, with posters, Continue Watching and a player made for the remote.</p>
+        <a class="btn" id="download" href="Cinestash-FireTV.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          Download for Fire TV
+        </a>
+        <div class="meta" id="meta">Version 1.0.0 · 37 MB · Fire OS 6 or newer</div>
+        <div class="code">On the Fire TV, type this into the Downloader app: <code id="url">https://deltadan6969.github.io/FireTv-App-/Cinestash-FireTV.apk</code></div>
+      </div>
+      <img class="banner" src="banner.png" alt="Cinestash">
+    </div>
+
+    <section>
+      <h2>Install it on your Fire TV</h2>
+      <ol class="steps">
+        <li><b>Install Downloader.</b> <span>On the Fire TV, search for "Downloader" and install the free app (by AFTVnews).</span></li>
+        <li><b>Turn on Developer Options.</b> <span>Settings › My Fire TV › About, then press OK on your device's name 7 times. "You are now a developer" appears.</span></li>
+        <li><b>Allow Downloader to install apps.</b> <span>Settings › My Fire TV › Developer Options › Install unknown apps › Downloader: On.</span></li>
+        <li><b>Download Cinestash.</b> <span>Open Downloader, type the address above and press Go. When it's downloaded, choose Install.</span></li>
+        <li><b>Open it.</b> <span>Cinestash is in Your Apps &amp; Channels. Hold Home and choose Apps to move it to the front.</span></li>
+      </ol>
+      <div class="note">Updating: download the new version the same way and install it over the old one. Your library and sign-ins stay.<br>
+      Fire TV devices with Vega OS (some 2025 models, such as the Fire TV Stick 4K Select) can't install apps from outside the Appstore, so Cinestash won't install on those.</div>
+    </section>
+
+    <section>
+      <h2>What it does</h2>
+      <div class="grid">
+        <div class="card"><h3>All your storage</h3><p>WebDAV and NAS, S3, Google Drive, OneDrive, Dropbox, Box and MEGA. Sign in on the TV, or send sign-ins from the iPhone app with a QR code.</p></div>
+        <div class="card"><h3>Posters and details</h3><p>Artwork, descriptions, cast and seasons from The Movie Database, filled in automatically.</p></div>
+        <div class="card"><h3>Plays almost anything</h3><p>MKV and MP4 up to 4K, HDR and Dolby Vision where your TV has it, and Dolby, DTS and TrueHD sound.</p></div>
+        <div class="card"><h3>Subtitles your way</h3><p>Built-in and separate subtitle files, with size, colour, background, font and height settings.</p></div>
+        <div class="card"><h3>Skip Intro and Up next</h3><p>Learns where a show's intro is, and counts down to the next episode.</p></div>
+        <div class="card"><h3>Night mode and sleep timer</h3><p>Quieter loud scenes and clearer dialogue, and a timer that stops after a set time or at the end of the episode.</p></div>
+        <div class="card"><h3>Playback speed and zoom</h3><p>0.5× to 2×, and fit, zoom or stretch the picture.</p></div>
+        <div class="card"><h3>Continue Watching</h3><p>Picks up where you left off, with profiles for everyone in the house.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Using the remote</h2>
+      <table>
+        <tr><td>Left / Right while watching</td><td>Back 10 seconds / forward 30 seconds</td></tr>
+        <tr><td>OK</td><td>Show the controls (or Skip Intro when it's showing)</td></tr>
+        <tr><td>Menu ☰</td><td>Options: sound, subtitles, subtitle style, speed, night mode, sleep timer, picture</td></tr>
+        <tr><td>Play/Pause, Rewind, Fast forward</td><td>Work as usual</td></tr>
+        <tr><td>Back</td><td>Hide the controls, then close the player</td></tr>
+      </table>
+    </section>
+
+    <footer>Cinestash plays videos from storage you own or have rights to. It doesn't come with any films or shows.</footer>
+  </div>
+</body>
+</html>
