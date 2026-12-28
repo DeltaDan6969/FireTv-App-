@@ -3,7 +3,7 @@
 Cinestash plays the films and shows in your own cloud storage and home server on a Fire TV, with
 posters, Continue Watching, profiles, and a full-screen player made for the remote.
 
-**Download page:** https://deltadan6969.github.io/FireTv-App-/ (from `docs/`, published with GitHub Pages).
+**Download page:** https://deltadan6969.github.io/FireTv-App-/ (`index.html` and `Cinestash-FireTV.apk` at the top of the repo, published with GitHub Pages).
 
 ## What's inside
 
@@ -15,7 +15,7 @@ posters, Continue Watching, profiles, and a full-screen player made for the remo
   TrueHD sound). The player has the iPhone player's features: sound and subtitle tracks, subtitle
   size, colour, background, font and height, playback speed, night mode, a sleep timer, picture
   zoom, Skip Intro (learned per show), an Up next countdown and format badges.
-- `docs/`: the download page and the newest APK (`Cinestash-FireTV.apk`).
+- `index.html`, `banner.png`, `icon.png`: the download page. `Cinestash-FireTV.apk`: the newest APK.
 
 ## Building
 
@@ -28,7 +28,7 @@ The first build downloads Node.js for Android and makes a signing key,
 every later version must be signed with the same key, or it won't install over the old one.
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, build,
-copy the APK to `docs/Cinestash-FireTV.apk`, update the version on `docs/index.html`, and push.
+copy the APK to `Cinestash-FireTV.apk`, update the version in `index.html`, and push.
 
 ## Remote
 
