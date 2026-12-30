@@ -17,6 +17,9 @@ posters, Continue Watching, profiles, and a full-screen player made for the remo
   zoom, Skip Intro (learned per show), an Up next countdown and format badges.
 - `index.html`, `banner.png`, `icon.png`: the download page. `Cinestash-FireTV.apk`: the newest APK.
 
+- `bounty-bash/`: a separate download page for the Bounty Bash VR game (Meta Quest),
+  https://deltadan6969.github.io/FireTv-App-/bounty-bash/. It isn't part of the Fire TV app.
+
 ## Building
 
 Needs the Android SDK (`ANDROID_HOME`) with NDK 29.0.14206865 and CMake 3.31.6, and Java 17+.
