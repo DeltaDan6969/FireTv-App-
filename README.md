@@ -19,6 +19,8 @@ posters, Continue Watching, profiles, and a full-screen player made for the remo
 
 - `bounty-bash/`: a separate download page for the Bounty Bash VR game (Meta Quest),
   https://deltadan6969.github.io/FireTv-App-/bounty-bash/. It isn't part of the Fire TV app.
+- `warchest/`: the same for the Warchest VR game (Meta Quest),
+  https://deltadan6969.github.io/FireTv-App-/warchest/. Its code is in the Warchest repo.
 
 ## Building
 

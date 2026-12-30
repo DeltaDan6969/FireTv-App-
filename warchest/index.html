@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warchest for Meta Quest: download</title>
+  <meta name="description" content="Warchest: a VR shooting range for Meta Quest 3 and 3S. Earn cash and unlock guns and attachments.">
+  <link rel="icon" href="icon.png">
+  <style>
+    :root { --bg: #181d24; --card: #252d37; --line: #3b4654; --text: #fff; --dim: #bcc6d2; --gold: #ffcf3a; --go: #2f9e58; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.55 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
+    h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1; margin: 0 0 10px; color: var(--gold); }
+    h2 { font-size: 26px; margin: 44px 0 14px; }
+    p { margin: 0 0 14px; }
+    .dim { color: var(--dim); font-size: 16px; }
+    .btn { display: inline-block; margin: 14px 0 8px; padding: 18px 32px; border-radius: 10px; background: var(--go); border: 3px solid #0b0e12; color: #fff; font-weight: 700; font-size: 21px; text-decoration: none; }
+    .btn:hover, .btn:focus-visible { filter: brightness(1.12); }
+    img { width: 100%; height: auto; display: block; border-radius: 10px; border: 3px solid #0b0e12; margin: 18px 0; }
+    ol { margin: 0; padding-left: 24px; } li { margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 17px; }
+    td { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td:first-child { width: 36%; padding-right: 16px; font-weight: 600; }
+    .note { background: var(--card); border-radius: 10px; padding: 14px 18px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Warchest</h1>
+    <p>A VR shooting range for Meta Quest 3 and 3S. Hit targets, earn cash, and spend it on a rifle and attachments.</p>
+    <a class="btn" href="Warchest-Quest.apk" download>Download for Quest</a>
+    <p class="dim">Version 0.1.0 · 31 MB · early test version</p>
+    <img src="range.jpg" alt="The shooting range, with a pistol and rifle on the counter" width="1280" height="720">
+
+    <h2>Install it</h2>
+    <ol>
+      <li>In the Meta Horizon phone app, turn on <b>Developer mode</b> for your headset, then restart the headset.</li>
+      <li>On a computer, download the game above and install <b>SideQuest</b>.</li>
+      <li>Plug the headset in, put it on, and choose <b>Allow</b> when it asks about USB debugging.</li>
+      <li>In SideQuest, choose <b>Install APK file from folder</b> and pick the download.</li>
+      <li>On the headset, open your apps, filter by <b>Unknown sources</b>, and open <b>Warchest</b>.</li>
+    </ol>
+    <p class="note">To update, install the new version over the old one. Your cash and unlocks stay.</p>
+
+    <h2>Controls</h2>
+    <table>
+      <tr><td>Pick up and hold a gun</td><td>Grip</td></tr>
+      <tr><td>Shoot</td><td>Trigger</td></tr>
+      <tr><td>Steady the gun</td><td>Grip the front with your other hand</td></tr>
+      <tr><td>Drop the magazine</td><td>A or X</td></tr>
+      <tr><td>Reload</td><td>Reach to your belt with your other hand, grip a magazine and push it into the gun</td></tr>
+      <tr><td>Load the first round</td><td>Pull the slide back, or press B or Y</td></tr>
+      <tr><td>Rifle: auto or single</td><td>B or Y</td></tr>
+      <tr><td>Fit an attachment</td><td>Hold it against the gun</td></tr>
+      <tr><td>Take one off</td><td>With your other hand, hold the trigger, then grip it</td></tr>
+      <tr><td>Walk / turn</td><td>Left stick / right stick</td></tr>
+    </table>
+    <p class="dim" style="margin-top:12px">The controls are also on the wall to your left in the game.</p>
+
+    <img src="rifle.jpg" alt="The rifle with a red dot sight and suppressor fitted" width="1280" height="720">
+    <img src="shop.jpg" alt="The shop bench with a red dot sight, a suppressor and a rifle for sale" width="1280" height="720">
+    <p class="dim">Take a break if you feel dizzy.</p>
+    <p class="note">Also for Quest: <a href="../bounty-bash/" style="color:var(--gold)">Bounty Bash</a>, a blocky VR shooter.</p>
+  </div>
+</body>
+</html>
