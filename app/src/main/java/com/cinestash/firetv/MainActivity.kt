@@ -92,6 +92,12 @@ class MainActivity : ComponentActivity() {
     }.start()
   }
 
+  /** Opened again from the Fire TV's home screen: look for new videos. */
+  override fun onRestart() {
+    super.onRestart()
+    WebHost.run("window.CS && CS.app && CS.app.opened && CS.app.opened();")
+  }
+
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
     web.saveState(outState)
