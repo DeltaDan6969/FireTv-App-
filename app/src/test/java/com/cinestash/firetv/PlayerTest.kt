@@ -43,6 +43,14 @@ class PlayerTest {
     } finally { java.util.TimeZone.setDefault(zone) }
   }
 
+  @Test fun onlineSubtitles() {
+    val found = OnlineSubs.parse("""{"results":[{"id":42,"language":"en","release":"Free.Guy.1080p","downloads":12345,"hearing":true}]}""").single()
+    assertEquals("English · Free.Guy.1080p · SDH", found.name)
+    assertEquals("English · 12,345 downloads · for the hard of hearing", found.detail)
+    val sent = PlayRequest("k", "u", "t", "", 0, false, listOf(PlayRequest.SubFile("f42", found.name, "srt", "en")), onlineSearch = "s", onlineFile = "f")
+    assertEquals(sent, PlayRequest.parse(sent.toJson()))
+  }
+
   @Test fun controls() {
     val request = PlayRequest("k", "http://127.0.0.1:1/a.mkv", "Free Guy", "2021", 0, true, emptyList())
     val intent = Intent().putExtra(Playback.EXTRA_REQUEST, request.toJson())

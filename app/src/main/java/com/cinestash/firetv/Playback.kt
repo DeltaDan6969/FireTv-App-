@@ -18,13 +18,18 @@ data class PlayRequest(
   val show: String = "",
   /** "E5  The Title" for the Up next card. */
   val nextTitle: String = "",
+  /** Searches opensubtitles.com for this video through the background service; empty without a key. */
+  val onlineSearch: String = "",
+  /** One online subtitle file: its number goes on the end. */
+  val onlineFile: String = "",
 ) {
-  data class SubFile(val url: String, val name: String, val ext: String)
+  data class SubFile(val url: String, val name: String, val ext: String, val lang: String = "")
 
   fun toJson(): String = JSONObject()
     .put("key", key).put("url", url).put("title", title).put("subtitle", subtitle)
     .put("resume", resumeMs / 1000.0).put("hasNext", hasNext).put("show", show).put("nextTitle", nextTitle)
-    .put("subs", JSONArray().apply { subs.forEach { put(JSONObject().put("url", it.url).put("name", it.name).put("ext", it.ext)) } })
+    .put("onlineSearch", onlineSearch).put("onlineFile", onlineFile)
+    .put("subs", JSONArray().apply { subs.forEach { put(JSONObject().put("url", it.url).put("name", it.name).put("ext", it.ext).put("lang", it.lang)) } })
     .toString()
 
   fun withResume(ms: Long) = copy(resumeMs = ms)
@@ -42,10 +47,12 @@ data class PlayRequest(
         hasNext = o.optBoolean("hasNext"),
         subs = (0 until subs.length()).map { i ->
           val s = subs.getJSONObject(i)
-          SubFile(s.getString("url"), s.optString("name", "Subtitles"), s.optString("ext", "srt"))
+          SubFile(s.getString("url"), s.optString("name", "Subtitles"), s.optString("ext", "srt"), s.optString("lang"))
         },
         show = o.optString("show"),
         nextTitle = o.optString("nextTitle"),
+        onlineSearch = o.optString("onlineSearch"),
+        onlineFile = o.optString("onlineFile"),
       )
     }
   }
@@ -60,6 +67,11 @@ object Playback {
       .apply { if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
     context.startActivity(intent.putExtra(EXTRA_REQUEST, request.toJson()))
   }
+
+  /** Subtitles found online, for the screens to keep with the video. */
+  fun reportSubtitles(key: String, sub: OnlineSubs.Found) = WebHost.playerEvent(JSONObject()
+    .put("type", "subtitles").put("key", key)
+    .put("sub", JSONObject().put("id", sub.id).put("language", sub.language).put("release", sub.release).put("hearing", sub.hearing)))
 
   /** progress, ended, next or closed, with the position and length in milliseconds. */
   fun report(type: String, key: String, positionMs: Long, durationMs: Long) {
