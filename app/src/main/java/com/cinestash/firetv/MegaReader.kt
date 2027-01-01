@@ -71,7 +71,7 @@ class MegaReader(
         if (closed || p.filled == p.length) return
         at = p.filled - p.filled % 16
         used = link
-        call = client.newCall(Request.Builder().url("$used/${p.from + at}-${p.from + p.length - 1}").build())
+        call = client.newCall(Request.Builder().url("$used/${p.from + at}-${p.from + p.length - 1}").header("Accept-Encoding", "identity").build())
         p.call = call
         p.began = System.nanoTime()
         p.beganAt = p.filled
@@ -82,6 +82,9 @@ class MegaReader(
         call.execute().use { r ->
           status = r.code
           if (status >= 400) throw IOException("MEGA answered $status")
+          // Anything but the exact part would be decrypted into nonsense.
+          val sent = r.body!!.contentLength()
+          if (sent >= 0 && sent != (p.length - at).toLong()) throw IOException("MEGA sent the wrong part")
           val body = r.body!!.byteStream()
           val cipher = cipherAt(p.from + at)
           val chunk = ByteArray(64 * 1024)
