@@ -110,8 +110,9 @@ class PlayerActivity : ComponentActivity() {
         if (state == Player.STATE_ENDED) ended()
       }
       override fun onPlayerError(error: PlaybackException) {
-        if (recover(error)) return
-        message.text = "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')}).\nPress Play to try again."
+        if (unreadable(error)) { if (workAround(error)) return } else if (recover(error)) return
+        val detail = if (unreadable(error)) "\n\n" + reason(error) else ""
+        message.text = "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')}).\nPress Play to try again.$detail"
         message.visibility = View.VISIBLE
       }
       override fun onTracksChanged(tracks: Tracks) {
@@ -233,6 +234,7 @@ class PlayerActivity : ComponentActivity() {
       if (player.playerError != null && event.keyCode in listOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER) &&
         panelBox.visibility != View.VISIBLE) {
         recoveries = 0
+        workArounds = 0
         if (message.text != "Reconnecting…") recover(null)
         return true
       }
@@ -263,6 +265,8 @@ class PlayerActivity : ComponentActivity() {
     request = next
     wantedSubs = null
     recoveries = 0
+    workArounds = 0
+    CloudSource.throughService = false
     endsShown = false
     ends.text = ""
     hideUpNext()
@@ -342,6 +346,51 @@ class PlayerActivity : ComponentActivity() {
       player.playWhenReady = play
       movedAt = android.os.SystemClock.elapsedRealtime()
     }, 500L * recoveries)
+    return true
+  }
+
+  // MARK: A film the player can't make sense of
+
+  private var workArounds = 0
+
+  /** All the "parsing" faults, and the vague ones that nonsense data causes too. */
+  private fun unreadable(e: PlaybackException) = e.errorCode in 3000..3999 ||
+    e.errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED || e.errorCode == PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE
+
+  /** What exactly went wrong, small under the message, so a photo of it says where to look. */
+  private fun reason(e: PlaybackException): String {
+    var c: Throwable = e
+    while (c.cause != null && c.cause !== c) c = c.cause!!
+    val from = player.currentPosition / 1000
+    return "${c.javaClass.simpleName}: ${c.message.orEmpty().substringBefore("{").trim().take(160)} · at ${from}s · ${if (CloudSource.throughService) "B" else "A"}$workArounds"
+  }
+
+  /** Each try changes one thing: new links, then the other way of fetching, no separate subtitle files, and last a little further on. */
+  private fun workAround(why: PlaybackException): Boolean {
+    val r = request ?: return false
+    val at = player.currentPosition.coerceAtLeast(0)
+    val play = player.playWhenReady
+    val step = ++workArounds
+    android.util.Log.w("Cinestash", "Can't read the film, try $step: ${reason(why)}", why)
+    var from = at
+    var subs = r.subs
+    when {
+      step == 1 -> {}
+      step == 2 -> CloudSource.throughService = true
+      step == 3 && r.subs.isNotEmpty() -> subs = emptyList()
+      step <= 6 && at > 0 -> { subs = emptyList(); from = at + 10_000L * (step - 2) }
+      else -> return false
+    }
+    message.text = "Reconnecting…"
+    message.visibility = View.VISIBLE
+    handler.postDelayed({
+      if (isDestroyed || request?.key != r.key) return@postDelayed
+      CloudSource.forget()
+      player.stop()
+      Players.load(player, r.copy(resumeMs = from, subs = subs))
+      player.playWhenReady = play
+      movedAt = android.os.SystemClock.elapsedRealtime()
+    }, 300)
     return true
   }
 

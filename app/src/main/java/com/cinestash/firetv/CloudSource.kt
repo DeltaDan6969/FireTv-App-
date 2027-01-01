@@ -39,8 +39,8 @@ class CloudSource(private val http: DefaultHttpDataSource) : BaseDataSource(true
 
   override fun open(dataSpec: DataSpec): Long {
     uri = dataSpec.uri
-    video = dataSpec.uri.path == "/stream" && dataSpec.uri.host == "127.0.0.1"
-    val place = if (video) try { place(dataSpec.uri) } catch (e: Exception) { Log.w(TAG, "Using the service", e); null } else null
+    video = dataSpec.uri.path == "/stream" && dataSpec.uri.host == "127.0.0.1" && !isSubtitle(dataSpec.uri)
+    val place = if (video && !throughService) try { place(dataSpec.uri) } catch (e: Exception) { Log.w(TAG, "Using the service", e); null } else null
     if (place == null) return openHttp(dataSpec)
     if (place.has("url")) {
       val headers = HashMap(dataSpec.httpRequestHeaders)
@@ -101,6 +101,11 @@ class CloudSource(private val http: DefaultHttpDataSource) : BaseDataSource(true
     private const val TAG = "CinestashCloud"
     private const val KEEP_MS = 10 * 60_000L
     private val places = ConcurrentHashMap<String, Place>()
+
+    /** The older, slower way, for a film that can't be read the direct way. */
+    @Volatile var throughService = false
+
+    private fun isSubtitle(uri: Uri) = Regex("\\.(srt|vtt|ass|ssa|sub)$", RegexOption.IGNORE_CASE).containsMatchIn(uri.getQueryParameter("path").orEmpty())
 
     /** Forgets the links, so that they're asked for again. */
     fun forget() = places.clear()
