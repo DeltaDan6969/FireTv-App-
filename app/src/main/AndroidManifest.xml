@@ -8,10 +8,13 @@
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <uses-feature android:name="android.software.leanback" android:required="false" />
 
+  <!-- Fire TV's home screen shows an installed app's icon, not its banner, in a 16:9 box: so the
+       icon is the same wide picture, or it sits small in the middle. -->
   <application
       android:name=".CinestashApp"
       android:label="Cinestash"
-      android:icon="@mipmap/ic_launcher"
+      android:icon="@drawable/banner"
+      android:logo="@drawable/banner"
       android:banner="@drawable/banner"
       android:theme="@style/Theme.Cinestash"
       android:hardwareAccelerated="true"
@@ -24,6 +27,7 @@
         android:exported="true"
         android:launchMode="singleTask"
         android:screenOrientation="landscape"
+        android:icon="@drawable/banner"
         android:banner="@drawable/banner"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
       <intent-filter>
