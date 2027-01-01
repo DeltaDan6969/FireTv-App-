@@ -14,7 +14,7 @@ posters, Continue Watching, profiles, and a full-screen player made for the remo
   the screens in a WebView, and plays videos in its own player (Media3, with FFmpeg for DTS and
   TrueHD sound). The player has the iPhone player's features: sound and subtitle tracks, subtitle
   size, colour, background, font and height, playback speed, night mode, a sleep timer, picture
-  zoom, Skip Intro (learned per show), an Up next countdown and format badges.
+  zoom, Skip Intro (learned per show), the time the film ends, an Up next countdown and format badges.
 - `index.html`, `banner.png`, `icon.png`: the download page. `Cinestash-FireTV.apk`: the newest APK.
 
 - `bounty-bash/`: a separate download page for the Bounty Bash VR game (Meta Quest),
