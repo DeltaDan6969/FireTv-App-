@@ -67,8 +67,8 @@ android {
     applicationId = "com.cinestash.firetv"
     minSdk = 25          // Fire OS 6 (Fire TV Stick 4K, 2018) and newer
     targetSdk = 34
-    versionCode = 10
-    versionName = "1.3.4"
+    versionCode = 11
+    versionName = "1.3.5"
     // Most Fire TV devices run 32-bit Android even with a 64-bit chip, so both are included.
     ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }

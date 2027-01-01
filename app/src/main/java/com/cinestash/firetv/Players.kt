@@ -36,7 +36,7 @@ object Players {
       .setConnectTimeoutMs(20_000)
       .setReadTimeoutMs(30_000)
       .setUserAgent("Cinestash")
-    val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, CloudSource.Factory(http)))
+    val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, CloudSource.Factory(http)), FilmReaders())
       .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(6))   // asks again through a short drop-out
     // The buffer is kept in the app's memory, and a small Fire TV Stick hasn't much: filling it makes films stutter.
     // A 4K disc copy uses 10 MB a second or more, so models with memory to spare hold more of it.

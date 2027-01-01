@@ -61,7 +61,7 @@ class WorkAroundTest {
 
   @Test fun films() {
     org.junit.Assume.assumeTrue(folder.exists())
-    for (film in listOf("hevc.mkv", "true.mkv", "film.mp4")) {
+    for (film in listOf("hevc.mkv", "x-srt.mkv", "x-pgs.mkv", "film.mp4")) {
       assertTrue(film, open(film, false).first in 11_500..12_500)
       assertEquals(false, CloudSource.throughService)
       assertTrue("$film the other way", open(film, true).first in 11_500..12_500)
