@@ -11,6 +11,7 @@ abstract class PrepareWebAssets : DefaultTask() {
   @get:InputDirectory abstract val webDir: DirectoryProperty
   @get:InputDirectory abstract val fireWebDir: DirectoryProperty
   @get:Input @get:Optional abstract val tmdbKey: Property<String>
+  @get:Input @get:Optional abstract val subtitlesKey: Property<String>
   @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
   @TaskAction
@@ -31,6 +32,7 @@ abstract class PrepareWebAssets : DefaultTask() {
     val key = tmdbKey.orNull?.trim().orEmpty()
     File(www, "js/config.js").writeText(
       if (key.isNotEmpty()) "CS.defaultTmdbKey = \"$key\";\n" else "// No built-in TMDB key.\n")
+    subtitlesKey.orNull?.trim()?.takeIf { it.isNotEmpty() }?.let { File(www, "js/config.js").appendText("CS.defaultOpenSubtitlesKey = \"$it\";\n") }
     val index = File(www, "index.html")
     var html = index.readText()
     html = html.replace("<link rel=\"stylesheet\" href=\"css/app.css\">",
@@ -47,6 +49,7 @@ val prepareWeb = tasks.register<PrepareWebAssets>("prepareWebAssets") {
   webDir.set(rootProject.layout.projectDirectory.dir("web"))
   fireWebDir.set(rootProject.layout.projectDirectory.dir("web/firetv"))
   tmdbKey.set(providers.environmentVariable("TMDB_KEY"))
+  subtitlesKey.set(providers.environmentVariable("OPENSUBTITLES_KEY"))
   outputDir.set(layout.buildDirectory.dir("generated/webAssets"))
 }
 
@@ -64,8 +67,8 @@ android {
     applicationId = "com.cinestash.firetv"
     minSdk = 25          // Fire OS 6 (Fire TV Stick 4K, 2018) and newer
     targetSdk = 34
-    versionCode = 5
-    versionName = "1.2.1"
+    versionCode = 6
+    versionName = "1.3.0"
     // Most Fire TV devices run 32-bit Android even with a 64-bit chip, so both are included.
     ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }

@@ -112,7 +112,10 @@ class PlayerActivity : ComponentActivity() {
         message.text = "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')}).\nPress Play to try again."
         message.visibility = View.VISIBLE
       }
-      override fun onTracksChanged(tracks: Tracks) { badges.text = formatBadges(tracks) }
+      override fun onTracksChanged(tracks: Tracks) {
+        badges.text = formatBadges(tracks)
+        wantedSubs?.let { if (Players.showText(player, it)) { wantedSubs = null; showToast("Subtitles on") } }
+      }
       override fun onAudioSessionIdChanged(audioSessionId: Int) { night.attach(audioSessionId, prefs.night) }
       override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
         if (reason == Player.DISCONTINUITY_REASON_SEEK) learnIntro(old.positionMs, new.positionMs)
@@ -256,6 +259,7 @@ class PlayerActivity : ComponentActivity() {
     val next = PlayRequest.parse(json)
     if (request != null && request?.key != next.key) report("progress")
     request = next
+    wantedSubs = null
     recoveries = 0
     endsShown = false
     ends.text = ""
@@ -451,6 +455,66 @@ class PlayerActivity : ComponentActivity() {
 
   private fun refresh() { panelStack.lastOrNull()?.invoke() }
 
+  // MARK: Online subtitles
+
+  private var wantedSubs: String? = null       // turned on once the player lists them
+
+  private fun panelNote(text: String) {
+    panel.addView(TextView(this).apply {
+      this.text = text; setTextColor(0x99FFFFFF.toInt()); textSize = 16f; setPadding(dp(14), dp(10), dp(14), dp(10))
+      isFocusable = true
+    })
+    panel.getChildAt(1)?.requestFocus()
+  }
+
+  /** Searches, then lists what was found. The film carries on meanwhile. */
+  private fun searchOnline() {
+    val r = request ?: return
+    if (r.onlineSearch.isEmpty()) { showToast("Add your free OpenSubtitles key in Cinestash's Settings first", 5000); return }
+    var found: List<OnlineSubs.Found>? = null
+    var problem: String? = null
+    val screen: () -> Unit = {
+      panelTitle("Search online")
+      val list = found
+      when {
+        problem != null -> panelNote(problem!!)
+        list == null -> panelNote("Searching…")
+        list.isEmpty() -> panelNote("No subtitles found for this video")
+        else -> list.forEach { sub -> row(sub.release, "", hint = sub.detail) { getOnline(r, sub) } }
+      }
+    }
+    push(screen)
+    OnlineSubs.search(r.onlineSearch) { list, error ->
+      found = list; problem = error
+      if (!isDestroyed && panelBox.visibility == View.VISIBLE && panelStack.lastOrNull() === screen) screen()
+    }
+  }
+
+  private fun getOnline(r: PlayRequest, sub: OnlineSubs.Found) {
+    closeOptions()
+    showToast("Downloading subtitles…", 20_000)
+    val url = r.onlineFile + sub.id
+    OnlineSubs.fetch(url) { error ->
+      if (isDestroyed || request?.key != r.key) return@fetch
+      if (error != null) { showToast(error, 5000); return@fetch }
+      Playback.reportSubtitles(r.key, sub)
+      addSubtitles(PlayRequest.SubFile(url, sub.name, "srt", sub.language.substringBefore('-')))
+    }
+  }
+
+  /** The player only takes new subtitle files with the video, so it picks up again from the same place. */
+  private fun addSubtitles(sub: PlayRequest.SubFile) {
+    val r = request ?: return
+    val now = r.copy(subs = r.subs.filter { it.url != sub.url } + sub, resumeMs = player.currentPosition)
+    request = now
+    wantedSubs = sub.name
+    prefs.subtitlesOn = true
+    prefs.subtitleLanguage = sub.lang
+    val playing = player.playWhenReady
+    Players.load(player, now)
+    player.playWhenReady = playing
+  }
+
   private fun showTracks(type: Int) {
     val list = Players.tracks(player, type)
     val off = type == C.TRACK_TYPE_TEXT
@@ -469,6 +533,7 @@ class PlayerActivity : ComponentActivity() {
         if (off) { prefs.subtitlesOn = true; prefs.subtitleLanguage = t.group.getTrackFormat(t.index).language }
       }
     }
+    if (off) row("Search online…", "", hint = "From opensubtitles.com") { searchOnline() }
   }
 
   private fun showSubtitleStyle() {

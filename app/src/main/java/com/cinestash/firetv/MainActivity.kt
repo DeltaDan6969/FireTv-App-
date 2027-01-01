@@ -112,6 +112,15 @@ class MainActivity : ComponentActivity() {
       runOnUiThread { Playback.open(this@MainActivity, request) }
     }
 
+    /** Opens a YouTube trailer in the Fire TV's YouTube app, or its browser without one. False if neither is there. */
+    @JavascriptInterface fun trailer(id: String): Boolean {
+      if (!Regex("[A-Za-z0-9_-]{5,20}").matches(id)) return false
+      val page = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$id"))
+      return listOf("com.amazon.firetv.youtube", null).any { app ->
+        try { startActivity(android.content.Intent(page).setPackage(app)); true } catch (e: Exception) { false }
+      }
+    }
+
     @JavascriptInterface fun exit() = runOnUiThread { finishAndRemoveTask() }
 
     @JavascriptInterface fun info(): String = JSONObject()

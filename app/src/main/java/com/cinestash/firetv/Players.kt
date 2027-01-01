@@ -66,13 +66,21 @@ object Players {
           else -> MimeTypes.APPLICATION_SUBRIP
         })
         .setLabel(s.name)
-        .setLanguage(Regex("^[a-z]{2,3}\\b", RegexOption.IGNORE_CASE).find(s.name)?.value?.lowercase())
+        .setLanguage(s.lang.ifEmpty { Regex("^[a-z]{2,3}\\b", RegexOption.IGNORE_CASE).find(s.name)?.value?.lowercase() })
         .build()
     }
     val item = MediaItem.Builder().setUri(request.url).setMediaId(request.key).setSubtitleConfigurations(subs).build()
     player.setMediaItem(item, request.resumeMs.coerceAtLeast(0))
     player.prepare()
     player.playWhenReady = true
+  }
+
+  /** Turns on the subtitles with this name. False if they aren't in the list (yet). */
+  fun showText(player: Player, name: String): Boolean {
+    val t = tracks(player, C.TRACK_TYPE_TEXT).firstOrNull { it.group.getTrackFormat(it.index).label == name } ?: return false
+    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+      .setOverrideForType(TrackSelectionOverride(t.group.mediaTrackGroup, t.index)).build()
+    return true
   }
 
   data class Track(val group: Tracks.Group, val index: Int, val label: String, val selected: Boolean)
