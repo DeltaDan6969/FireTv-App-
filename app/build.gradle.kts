@@ -63,8 +63,8 @@ android {
     applicationId = "com.cinestash.firetv"
     minSdk = 25          // Fire OS 6 (Fire TV Stick 4K, 2018) and newer
     targetSdk = 34
-    versionCode = 2
-    versionName = "1.0.1"
+    versionCode = 3
+    versionName = "1.1.0"
     // Most Fire TV devices run 32-bit Android even with a 64-bit chip, so both are included.
     ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }
@@ -104,6 +104,7 @@ android {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
   }
+  testOptions { unitTests.isIncludeAndroidResources = true }
   dependenciesInfo { includeInApk = false; includeInBundle = false }
 }
 
@@ -121,4 +122,6 @@ dependencies {
   implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
   implementation("androidx.activity:activity:1.10.1")
   implementation("androidx.webkit:webkit:1.12.1")
+  testImplementation("junit:junit:4.13.2")
+  testImplementation("org.robolectric:robolectric:4.16.1")
 }

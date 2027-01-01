@@ -74,6 +74,7 @@ class PlayerActivity : ComponentActivity() {
   private val watch = object : Runnable {
     override fun run() {
       updateSkip()
+      checkMoving()
       if (sleepAt > 0 && android.os.SystemClock.elapsedRealtime() >= sleepAt) {
         sleepAt = 0
         player.pause()
@@ -100,10 +101,12 @@ class PlayerActivity : ComponentActivity() {
     player.addListener(object : Player.Listener {
       override fun onPlaybackStateChanged(state: Int) {
         if (state == Player.STATE_READY) message.visibility = View.GONE
+        if (state == Player.STATE_BUFFERING && player.currentPosition > 0) message.visibility = View.GONE
         if (state == Player.STATE_ENDED) ended()
       }
       override fun onPlayerError(error: PlaybackException) {
-        message.text = "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')})."
+        if (recover(error)) return
+        message.text = "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')}).\nPress Play to try again."
         message.visibility = View.VISIBLE
       }
       override fun onTracksChanged(tracks: Tracks) { badges.text = formatBadges(tracks) }
@@ -129,6 +132,7 @@ class PlayerActivity : ComponentActivity() {
 
     title = TextView(this).apply { setTextColor(Color.WHITE); textSize = 22f; paint.isFakeBoldText = true; maxLines = 1 }
     subtitle = TextView(this).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 15f; maxLines = 1 }
+    val brand = TextView(this).apply { text = "CINESTASH PLAYER"; setTextColor(0xFFFF6A3D.toInt()); textSize = 11f; letterSpacing = 0.14f; paint.isFakeBoldText = true }
     badges = TextView(this).apply { setTextColor(0xFFFF9A6B.toInt()); textSize = 13f; maxLines = 1; letterSpacing = 0.05f }
     nextButton = pill("Next episode") { report("next") }
     optionsButton = pill("Options") { openOptions() }
@@ -139,6 +143,7 @@ class PlayerActivity : ComponentActivity() {
       background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xCC000000.toInt(), 0x00000000))
       addView(LinearLayout(this@PlayerActivity).apply {
         orientation = LinearLayout.VERTICAL
+        addView(brand, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(6) })
         addView(subtitle)
         addView(title)
         addView(badges, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
@@ -215,6 +220,12 @@ class PlayerActivity : ComponentActivity() {
         if (panelBox.visibility == View.VISIBLE) closeOptions() else openOptions()
         return true
       }
+      if (player.playerError != null && event.keyCode in listOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER) &&
+        panelBox.visibility != View.VISIBLE) {
+        recoveries = 0
+        if (message.text != "Reconnecting…") recover(null)
+        return true
+      }
       val busy = panelBox.visibility == View.VISIBLE || upNext.visibility == View.VISIBLE
       if (!busy && !view.isControllerFullyVisible) {
         when (event.keyCode) {
@@ -240,6 +251,7 @@ class PlayerActivity : ComponentActivity() {
     val next = PlayRequest.parse(json)
     if (request != null && request?.key != next.key) report("progress")
     request = next
+    recoveries = 0
     hideUpNext()
     closeOptions()
     title.text = next.title
@@ -257,6 +269,45 @@ class PlayerActivity : ComponentActivity() {
     player.playbackParameters = PlaybackParameters(prefs.speed)
     Players.load(player, next)
     view.showController()
+  }
+
+  // MARK: Keeping it playing
+
+  private var recoveries = 0
+  private var recoveredAt = 0L
+  private var lastPosition = -1L
+  private var movedAt = 0L
+
+  /** After a fault, carries on from the same place. Gives up after five in a row, so a broken file doesn't loop. */
+  private fun recover(why: Throwable?): Boolean {
+    val now = android.os.SystemClock.elapsedRealtime()
+    if (now - recoveredAt > 120_000) recoveries = 0
+    if (recoveries >= 5) return false
+    recoveries++
+    recoveredAt = now
+    android.util.Log.w("Cinestash", "Carrying on after a fault ($recoveries)", why)
+    val key = request?.key
+    message.text = "Reconnecting…"
+    message.visibility = View.VISIBLE
+    handler.postDelayed({
+      if (isDestroyed || request?.key != key) return@postDelayed
+      val at = player.currentPosition
+      val play = player.playWhenReady
+      player.stop()                 // also lets go of a stuck decoder
+      player.seekTo(at)
+      player.prepare()
+      player.playWhenReady = play
+      movedAt = android.os.SystemClock.elapsedRealtime()
+    }, 500L * recoveries)
+    return true
+  }
+
+  /** The picture can stop with no error when the decoder gets stuck. */
+  private fun checkMoving() {
+    val now = android.os.SystemClock.elapsedRealtime()
+    val pos = player.currentPosition
+    if (!player.isPlaying || pos != lastPosition) { lastPosition = pos; movedAt = now; return }
+    if (now - movedAt > 8_000) { movedAt = now; recover(null) }
   }
 
   // MARK: End of an episode

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cinestash's own controls, in place of Media3's. The ids are the ones Media3 looks for. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+  <LinearLayout
+      android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+      android:orientation="vertical" android:background="@drawable/control_shade"
+      android:paddingStart="36dp" android:paddingEnd="36dp" android:paddingTop="48dp" android:paddingBottom="26dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+      <TextView android:id="@id/exo_position" style="@style/PlayerTime" />
+      <androidx.media3.ui.DefaultTimeBar android:id="@id/exo_progress"
+          android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1"
+          android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+          app:bar_height="5dp" app:played_color="#FF6A3D" app:scrubber_color="#FFFFFF" app:buffered_color="#80FFFFFF"
+          app:unplayed_color="#33FFFFFF" app:scrubber_enabled_size="14dp" app:scrubber_dragged_size="22dp" />
+      <TextView android:id="@id/exo_duration" style="@style/PlayerTime" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:gravity="center">
+      <ImageButton android:id="@id/exo_rew" style="@style/PlayerButton" android:contentDescription="Back 10 seconds" />
+      <ImageButton android:id="@id/exo_play_pause" style="@style/PlayerButton" android:layout_width="64dp" android:layout_height="64dp"
+          android:layout_marginStart="22dp" android:layout_marginEnd="22dp" />
+      <ImageButton android:id="@id/exo_ffwd" style="@style/PlayerButton" android:contentDescription="Forward 30 seconds" />
+    </LinearLayout>
+  </LinearLayout>
+</merge>

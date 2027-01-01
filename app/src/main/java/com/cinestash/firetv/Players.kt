@@ -1,5 +1,6 @@
 package com.cinestash.firetv
 
+import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
@@ -18,9 +19,10 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import java.util.Locale
 
-/** The video player (Media3), with FFmpeg for sound formats the Fire TV can't decode. */
+/** Cinestash Player: Media3 with the Fire TV's own decoders, and FFmpeg for the sound formats it can't decode. */
 @OptIn(UnstableApi::class)
 object Players {
   fun create(context: Context): ExoPlayer {
@@ -35,8 +37,12 @@ object Players {
       .setReadTimeoutMs(30_000)
       .setUserAgent("Cinestash")
     val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http))
+      .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(6))   // asks again through a short drop-out
+    // The buffer is kept in the app's memory, and a small Fire TV Stick hasn't much: filling it makes films stutter.
+    val memory = (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).largeMemoryClass
+    val bytes = (memory * 2 / 5).coerceIn(48, 128) * 1024 * 1024
     // A long buffer: cloud storage is often slower to start than it is to keep going.
-    val load = DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 150_000, 2_500, 5_000).build()
+    val load = DefaultLoadControl.Builder().setBufferDurationsMs(50_000, 120_000, 2_500, 5_000).setTargetBufferBytes(bytes).build()
     val player = ExoPlayer.Builder(context, renderers)
       .setMediaSourceFactory(sources)
       .setLoadControl(load)
