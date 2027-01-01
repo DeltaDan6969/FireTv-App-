@@ -67,8 +67,8 @@ android {
     applicationId = "com.cinestash.firetv"
     minSdk = 25          // Fire OS 6 (Fire TV Stick 4K, 2018) and newer
     targetSdk = 34
-    versionCode = 6
-    versionName = "1.3.0"
+    versionCode = 7
+    versionName = "1.3.1"
     // Most Fire TV devices run 32-bit Android even with a 64-bit chip, so both are included.
     ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }
@@ -124,6 +124,7 @@ dependencies {
   implementation("androidx.media3:media3-ui:$media3")
   // FFmpeg sound decoders for what the Fire TV can't decode itself (DTS, TrueHD...).
   implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
+  implementation("com.squareup.okhttp3:okhttp:4.12.0")
   implementation("androidx.activity:activity:1.10.1")
   implementation("androidx.webkit:webkit:1.12.1")
   testImplementation("junit:junit:4.13.2")

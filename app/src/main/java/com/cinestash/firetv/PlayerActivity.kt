@@ -78,6 +78,7 @@ class PlayerActivity : ComponentActivity() {
       updateSkip()
       checkMoving()
       updateEnds()
+      updateLoading()
       if (sleepAt > 0 && android.os.SystemClock.elapsedRealtime() >= sleepAt) {
         sleepAt = 0
         player.pause()
@@ -105,6 +106,7 @@ class PlayerActivity : ComponentActivity() {
       override fun onPlaybackStateChanged(state: Int) {
         if (state == Player.STATE_READY) message.visibility = View.GONE
         if (state == Player.STATE_BUFFERING && player.currentPosition > 0) message.visibility = View.GONE
+        loadingSince = if (state == Player.STATE_BUFFERING) android.os.SystemClock.elapsedRealtime() else 0
         if (state == Player.STATE_ENDED) ended()
       }
       override fun onPlayerError(error: PlaybackException) {
@@ -294,6 +296,23 @@ class PlayerActivity : ComponentActivity() {
     }
   }
 
+  // MARK: Loading
+
+  private var loadingSince = 0L
+
+  /** "210 Mbps, and this film needs about 85", so a slow connection can be told from a fault. */
+  private fun speedLine(): String {
+    val needs = Speed.needs(player.duration)
+    return "${Speed.mbps()} Mbps" + if (needs > 0) ", and this film needs about $needs" else ""
+  }
+
+  private fun updateLoading() {
+    if (loadingSince == 0L || player.playbackState != Player.STATE_BUFFERING) return
+    if (android.os.SystemClock.elapsedRealtime() - loadingSince < 2_500) return
+    message.text = "\n\n\n\nLoading at ${speedLine()}"       // below the spinner
+    message.visibility = View.VISIBLE
+  }
+
   // MARK: Keeping it playing
 
   private var recoveries = 0
@@ -316,6 +335,7 @@ class PlayerActivity : ComponentActivity() {
       if (isDestroyed || request?.key != key) return@postDelayed
       val at = player.currentPosition
       val play = player.playWhenReady
+      CloudSource.forget()
       player.stop()                 // also lets go of a stuck decoder
       player.seekTo(at)
       player.prepare()
@@ -437,6 +457,7 @@ class PlayerActivity : ComponentActivity() {
         if (prefs.night && !ok) showToast("Night mode doesn't work with sound sent straight to a soundbar")
         refresh()
       }
+      row("Loading speed", "${Speed.mbps()} Mbps", hint = Speed.needs(player.duration).let { (if (it > 0) "This film needs about $it Mbps. " else "") + "${player.totalBufferedDuration / 1000} seconds loaded ahead" }) { refresh() }
       row("Sleep timer", sleepText()) { push { showSleep() } }
       row("Picture", prefs.zoom.title) {
         push { choose("Picture", PlayerPrefs.Zoom.entries.map { it.title }, prefs.zoom.ordinal) { i ->
