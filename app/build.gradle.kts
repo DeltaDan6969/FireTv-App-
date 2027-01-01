@@ -24,6 +24,7 @@ abstract class PrepareWebAssets : DefaultTask() {
     }
     File(web, "css").copyRecursively(File(www, "css"), overwrite = true)
     File(web, "js").copyRecursively(File(www, "js"), overwrite = true)
+    File(web, "img").copyRecursively(File(www, "img"), overwrite = true)
     val fire = fireWebDir.get().asFile
     File(fire, "firetv.js").copyTo(File(www, "js/firetv.js"), overwrite = true)
     File(fire, "firetv.css").copyTo(File(www, "css/firetv.css"), overwrite = true)
@@ -63,8 +64,8 @@ android {
     applicationId = "com.cinestash.firetv"
     minSdk = 25          // Fire OS 6 (Fire TV Stick 4K, 2018) and newer
     targetSdk = 34
-    versionCode = 3
-    versionName = "1.1.0"
+    versionCode = 4
+    versionName = "1.2.0"
     // Most Fire TV devices run 32-bit Android even with a 64-bit chip, so both are included.
     ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_shared" } }

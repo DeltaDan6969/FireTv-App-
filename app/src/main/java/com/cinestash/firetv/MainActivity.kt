@@ -12,7 +12,6 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -49,6 +48,9 @@ class MainActivity : ComponentActivity() {
         }
       }
       webViewClient = object : WebViewClient() {
+        // As soon as the page draws, so the logo animation is seen from its first moment.
+        override fun onPageCommitVisible(view: WebView, url: String) { splash.visibility = View.GONE }
+
         override fun onPageFinished(view: WebView, url: String) {
           splash.visibility = View.GONE
           WebHost.pageReady()
@@ -56,13 +58,14 @@ class MainActivity : ComponentActivity() {
       }
     }
     WebHost.attach(web)
-    splashText = TextView(this).apply { setTextColor(0xAAFFFFFF.toInt()); textSize = 18f; text = "Starting…"; gravity = Gravity.CENTER }
+    splashText = TextView(this).apply { setTextColor(0xAAFFFFFF.toInt()); textSize = 18f; gravity = Gravity.CENTER }
+    // Normally the logo animation (web/js/intro.js) is up before this is needed.
+    splashText.postDelayed({ if (splashText.text.isEmpty()) splashText.text = "Starting…" }, 4000)
     splash = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER
-      setBackgroundColor(Color.BLACK)
-      addView(ImageView(this@MainActivity).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(dp(96), dp(96)))
-      addView(splashText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(20) })
+      setBackgroundColor(0xFF07040E.toInt())
+      addView(splashText, LinearLayout.LayoutParams(-2, -2))
     }
     setContentView(FrameLayout(this).apply {
       setBackgroundColor(Color.BLACK)
