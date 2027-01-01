@@ -7,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.media3.ui.PlayerView
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +25,24 @@ import java.io.File
 class PlayerTest {
   private fun views(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { views(v.getChildAt(it)) } else emptyList()
 
+  @Test fun whenItEnds() {
+    val app = org.robolectric.RuntimeEnvironment.getApplication()
+    val zone = java.util.TimeZone.getDefault()
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+    try {
+      android.provider.Settings.System.putString(app.contentResolver, android.provider.Settings.System.TIME_12_24, "24")
+      val now = 20 * 3_600_000L                       // 20:00
+      fun at(pos: Long, length: Long, speed: Float = 1f) = Players.endsAt(app, pos, length, speed, now)
+      assertEquals("Ends at 21:45", at(0, 105 * 60_000L))
+      assertEquals("resumed halfway", "Ends at 20:45", at(60 * 60_000L, 105 * 60_000L))
+      assertEquals("at double speed", "Ends at 21:00", at(0, 120 * 60_000L, 2f))
+      assertEquals("past midnight", "Ends at 01:00", at(0, 300 * 60_000L))
+      assertNull(at(0, androidx.media3.common.C.TIME_UNSET))
+      android.provider.Settings.System.putString(app.contentResolver, android.provider.Settings.System.TIME_12_24, "12")
+      assertTrue(at(0, 105 * 60_000L)!!.contains("9:45"))
+    } finally { java.util.TimeZone.setDefault(zone) }
+  }
+
   @Test fun controls() {
     val request = PlayRequest("k", "http://127.0.0.1:1/a.mkv", "Free Guy", "2021", 0, true, emptyList())
     val intent = Intent().putExtra(Playback.EXTRA_REQUEST, request.toJson())
@@ -32,6 +52,7 @@ class PlayerTest {
     player.controllerShowTimeoutMs = 0
     player.showController()
     org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600))
+    views(root).filterIsInstance<TextView>().first { it.text.isEmpty() && (it.parent as View).width > 0 && it.textSize == 16f * activity.resources.displayMetrics.scaledDensity }.text = "Ends at 21:45"
     val b = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
     root.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY))
     root.layout(0, 0, 1920, 1080)

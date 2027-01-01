@@ -47,6 +47,8 @@ class PlayerActivity : ComponentActivity() {
   private lateinit var title: TextView
   private lateinit var subtitle: TextView
   private lateinit var badges: TextView
+  private lateinit var ends: TextView
+  private var endsShown = false            // told once, when the film starts
   private lateinit var nextButton: Button
   private lateinit var optionsButton: Button
   private lateinit var message: TextView
@@ -75,6 +77,7 @@ class PlayerActivity : ComponentActivity() {
     override fun run() {
       updateSkip()
       checkMoving()
+      updateEnds()
       if (sleepAt > 0 && android.os.SystemClock.elapsedRealtime() >= sleepAt) {
         sleepAt = 0
         player.pause()
@@ -132,6 +135,7 @@ class PlayerActivity : ComponentActivity() {
 
     title = TextView(this).apply { setTextColor(Color.WHITE); textSize = 22f; paint.isFakeBoldText = true; maxLines = 1 }
     subtitle = TextView(this).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 15f; maxLines = 1 }
+    ends = TextView(this).apply { setTextColor(Color.WHITE); textSize = 16f; maxLines = 1 }
     val brand = TextView(this).apply { text = "CINESTASH PLAYER"; setTextColor(0xFFFF6A3D.toInt()); textSize = 11f; letterSpacing = 0.14f; paint.isFakeBoldText = true }
     badges = TextView(this).apply { setTextColor(0xFFFF9A6B.toInt()); textSize = 13f; maxLines = 1; letterSpacing = 0.05f }
     nextButton = pill("Next episode") { report("next") }
@@ -148,6 +152,7 @@ class PlayerActivity : ComponentActivity() {
         addView(title)
         addView(badges, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
       }, LinearLayout.LayoutParams(0, -2, 1f))
+      addView(ends, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(20) })
       addView(nextButton)
       addView(optionsButton, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(12) })
     }
@@ -252,6 +257,8 @@ class PlayerActivity : ComponentActivity() {
     if (request != null && request?.key != next.key) report("progress")
     request = next
     recoveries = 0
+    endsShown = false
+    ends.text = ""
     hideUpNext()
     closeOptions()
     title.text = next.title
@@ -269,6 +276,18 @@ class PlayerActivity : ComponentActivity() {
     player.playbackParameters = PlaybackParameters(prefs.speed)
     Players.load(player, next)
     view.showController()
+  }
+
+  // MARK: When it ends
+
+  /** Kept up to date beside the controls (pausing moves it on), and shown for a few seconds when a film starts. */
+  private fun updateEnds() {
+    val text = Players.endsAt(this, player.currentPosition, player.duration, player.playbackParameters.speed)
+    ends.text = text.orEmpty()
+    if (text != null && !endsShown && player.isPlaying) {
+      endsShown = true
+      showToast(text, 6000)
+    }
   }
 
   // MARK: Keeping it playing
@@ -594,11 +613,11 @@ class PlayerActivity : ComponentActivity() {
 
   private val hideToast = Runnable { toast.visibility = View.GONE }
 
-  private fun showToast(text: String) {
+  private fun showToast(text: String, forMs: Long = 2200) {
     toast.text = text
     toast.visibility = View.VISIBLE
     handler.removeCallbacks(hideToast)
-    handler.postDelayed(hideToast, 2200)
+    handler.postDelayed(hideToast, forMs)
   }
 
   private fun report(type: String) {
